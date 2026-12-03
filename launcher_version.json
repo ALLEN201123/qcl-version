@@ -1,16 +1,16 @@
 {
     "latestRelease": {
-        "versionCode": 370,
-        "versionName": "1.6.8",
-        "date": "2026-12-03",
+        "versionCode": 371,
+        "versionName": "1.6.9",
+        "date": "2026-12-04",
         "url": [
-            "https://github.com/ALLEN201123/Quanta-Craft-Launcher/releases/download/v1.6.8/QCL-release-1.6.8-universal.apk",
-            "https://github.com/ALLEN201123/Quanta-Craft-Launcher/releases/download/v1.6.8/QCL-release-1.6.8-arm64.apk",
-            "https://github.com/ALLEN201123/Quanta-Craft-Launcher/releases/download/v1.6.8/QCL-release-1.6.8-arm.apk",
-            "https://github.com/ALLEN201123/Quanta-Craft-Launcher/releases/download/v1.6.8/QCL-release-1.6.8-x86_64.apk",
-            "https://github.com/ALLEN201123/Quanta-Craft-Launcher/releases/download/v1.6.8/QCL-release-1.6.8-x86.apk"
+            "https://github.com/ALLEN201123/Quanta-Craft-Launcher/releases/download/v1.6.9/QCL-release-1.6.9-universal.apk",
+            "https://github.com/ALLEN201123/Quanta-Craft-Launcher/releases/download/v1.6.9/QCL-release-1.6.9-arm64.apk",
+            "https://github.com/ALLEN201123/Quanta-Craft-Launcher/releases/download/v1.6.9/QCL-release-1.6.9-arm.apk",
+            "https://github.com/ALLEN201123/Quanta-Craft-Launcher/releases/download/v1.6.9/QCL-release-1.6.9-x86_64.apk",
+            "https://github.com/ALLEN201123/Quanta-Craft-Launcher/releases/download/v1.6.9/QCL-release-1.6.9-x86.apk"
         ],
         "netdiskUrl": "https://pan.quark.cn/s/f2c26c4fb66b",
-        "updateLog": "【1.6.8：开服崩溃真凶抓到了（真机 W^X）】\n\n先说结论：1.6.6 / 1.6.7 的开服功能，在真机上从来就没成功过。\n模拟器能开，真机一点就崩 —— 跟手机型号、MC 版本都无关。\n\n━━━ 真凶：W^X + targetSdk 34 ━━━\n\nAndroid 10 起有 W^X（写和执行不能同时给）：\n应用声明 targetSdk >= 29 时，系统禁止执行应用数据目录\n（/data/data/<包名>/）里的任何可执行文件。\n\nQCL 的 JRE 正好解压在那里。1.6.6 为了「服务端跑独立进程」用了\n  /system/bin/sh -c \"exec <JRE>/bin/java ...\"\n这一步在真机上必然被拒（Permission denied，退出码 126）。\n\n为什么模拟器能跑：MuMu 等模拟器的 SELinux 是 Permissive，不执行这条策略。\n真机是 Enforcing，拦得死。\n\n上一版把原因判成「权限不够」+「缺 libc++_shared.so」，\n补了 chmod、复制 so、改 LD_LIBRARY_PATH —— 全部无用，\n因为卡在 execve 本身，与依赖解析无关。\n\n━━━ 修法：改回进程内 JVM ━━━\n\n服务端回到 JREUtils.launchAPIInstaller → VMLauncher.launchJVM，\n走 JNI，由启动器自己拉起 JVM，全程不 exec 任何东西，所以不碰 W^X。\n\n服务端仍跑在 :server 独立进程，不占启动器内存，开服同时能进游戏。\n\n以前不敢用进程内 JVM 的三个顾虑都不成立了：\n  · libpojavexec 初始化崩溃 —— 1.6.6 已修（惰性符号解析）\n  · 一进程一 JVM —— 本就跑在 :server，停服即退出\n  · 拿不到 stdin —— JVM 在本进程，命令队列直接写进去\n\n━━━ 顺带修：进程内模式漏传临时目录 ━━━\n\nMC 会报 Failed to get the temporary directory; falling back to: /tmp，\n而 Android 没有 /tmp —— 世界存档的临时文件写失败（存档慢、偶发崩档）。\n现在显式传 -Djava.io.tmpdir=<服务端目录>/tmp，且插在 -jar 之前。\n\n━━━ 实测 ━━━\n\n· 服务端 Done (0.993s)!，端口 25565 正常监听\n· 客户端状态查询返回 1.21.11 / 在线 0-20\n· tmpdir 警告消失\n· 正版验证仍由你在创建服务器时自选，默认离线\n\n━━━ 如果你之前开服失败过 ━━━\n\n抱歉，上一版那个「修了权限应该就好了」的判断是错的。\n现在这版是真机上能跑的路子。装上之后：\n\n  1. 进「服务器」页，点「启动」\n  2. 控制台出现「以进程内 JVM 方式启动（JNI，不 exec）…」就是对的\n  3. 等出现 Done (...) ! For help, type \"help\" 即成功\n\n如果还是不行，请把 qcl-launch.log 发出来 ——\n这次日志会写明 tmpdir、javaHome、启动参数，能直接定位。\n\n━━━ 已知限制 ━━━\n\n· 服务端跑在 :server 进程里，运行期间请保持应用在前台\n· STUN 打洞对对称型 NAT 无效（部分移动网络），此时请用 frp\n· 樱花 / 魅 frp 需要实名，这是服务方的要求\n· universal 包仅供本地测试：MuMu 等模拟器会把它强装成 arm64 转译，\n  而 JRE 按物理 CPU 选 x86_64，进程与 JRE 不匹配 ⇒ 游戏进不去。\n  模拟器用 x86_64 包，真机用 arm64 / arm 包。\n\n—— 遇到问题请到 QQ 群反馈，记得带上版本号、手机型号、Android 版本和日志。"
+        "updateLog": "【1.6.9：控制台不再吓人 + 卡片能换背景 + 日志真会清了】\n\n这一版都在收拾观感和手感上的毛病。服务端本身没改，\n但它「看起来」终于像个正常能用的东西了。\n\n━━━ 一、控制台不再一屏红字 ━━━\n\n以前一进控制台，先刷几十行这样的东西：\n  at oshi.hardware.platform.linux.LinuxCentralProcessor.<init>(...)\n  at com.sun.jna.Native.<clinit>(Native.java:225)\n  ... 8 more\n\n第一反应都是「服务器崩了」。**其实没有** —— 那些是读 CPU/内存型号\n用的库在 Android 上加载不了（Android 没有 glibc），\nMC 只是拿它写启动信息，读不到也照样 Done!。\n\n现在这段会折叠成一行中文说明，服务端的真实输出一行不丢。\n\n· 只折叠堆栈本身\n· 真正的报错（[Server thread/ERROR] 和它的堆栈）完整保留\n· 原文仍在 <服务端目录>/qcl-launch.log\n\n（上次 1.6.5 那版矫枉过正把 Done 都吃了，这次每一条都做过断言测试：\n ReportedException / NullPointerException / 模组堆栈全部保留）\n\n━━━ 二、控制台能好好往上翻了 ━━━\n\n以前两个毛病：\n· 往上滑太慢 —— 手指划一下只走一点点，几百行要翻十几次\n· 下面一有新输出就把你拽回底部 —— 历史根本看不成\n\n现在：\n· 加了惯性甩动，划一下就滑好几屏（跟手 1.6 倍，衰减 0.9）\n· 你不滑回底部，它就不会拽你 —— 有新日志只在角落提示\n· 滑回底部后自动恢复跟随\n\n━━━ 三、服务器卡片可以换背景了 ━━━\n\n底部按钮栏「控制台」右边多了一个「卡片外观」：\n· 底色不透明度 0~255（0 = 全透明，255 = 纯色）\n· 自定义背景图（从相册挑）\n· 图片不透明度 0~255\n· 铺满方式：裁剪铺满 / 完整显示\n\n每个服务器单独记，存在该服务器的配置文件里，搬目录也带得走。\n（长按卡片也能打开同一个设置框。）\n\n━━━ 四、日志真会清了 ━━━\n\n1.6.8 说「重启会清日志」，但实际没清干净 —— 因为清理代码挂在一个\n「第一条日志」的判定上，而那个判定在目录还没赋值时就被消耗掉了。\n现在改成：拿到服务端目录的第一件事就是删掉旧日志重建，跟时序无关。\n实测灌 200 行假旧日志进去，启动后只剩本轮内容。\n\n━━━ 五、动作面板里那个开关撤了 ━━━\n\n1.6.7 加过一个「头像帽子层」开关，但没必要 ——\nFCL 的头像本来就是固定双层的。撤掉后头像恢复常驻双层。\n\n━━━ 已知限制 ━━━\n\n· 服务端跑在 :server 进程里，运行期间请保持应用在前台\n· STUN 打洞对对称型 NAT 无效（部分移动网络），此时请用 frp\n· 樱花 / 魅 frp 需要实名，这是服务方的要求\n· universal 包仅供本地测试：模拟器会把它强装成 arm64 转译，\n  而 JRE 按物理 CPU 选 x86_64，进程与 JRE 不匹配 ⇒ 游戏进不去。\n  模拟器用 x86_64 包，真机用 arm64 / arm 包。\n\n—— 遇到问题请到 QQ 群反馈，记得带上版本号、手机型号、Android 版本和日志。"
     }
 }
