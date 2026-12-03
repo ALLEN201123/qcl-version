@@ -1,16 +1,16 @@
 {
     "latestRelease": {
-        "versionCode": 369,
-        "versionName": "1.6.7",
-        "date": "2026-12-02",
+        "versionCode": 370,
+        "versionName": "1.6.8",
+        "date": "2026-12-03",
         "url": [
-            "https://github.com/ALLEN201123/Quanta-Craft-Launcher/releases/download/v1.6.7/QCL-release-1.6.7-universal.apk",
-            "https://github.com/ALLEN201123/Quanta-Craft-Launcher/releases/download/v1.6.7/QCL-release-1.6.7-arm64.apk",
-            "https://github.com/ALLEN201123/Quanta-Craft-Launcher/releases/download/v1.6.7/QCL-release-1.6.7-arm.apk",
-            "https://github.com/ALLEN201123/Quanta-Craft-Launcher/releases/download/v1.6.7/QCL-release-1.6.7-x86_64.apk",
-            "https://github.com/ALLEN201123/Quanta-Craft-Launcher/releases/download/v1.6.7/QCL-release-1.6.7-x86.apk"
+            "https://github.com/ALLEN201123/Quanta-Craft-Launcher/releases/download/v1.6.8/QCL-release-1.6.8-universal.apk",
+            "https://github.com/ALLEN201123/Quanta-Craft-Launcher/releases/download/v1.6.8/QCL-release-1.6.8-arm64.apk",
+            "https://github.com/ALLEN201123/Quanta-Craft-Launcher/releases/download/v1.6.8/QCL-release-1.6.8-arm.apk",
+            "https://github.com/ALLEN201123/Quanta-Craft-Launcher/releases/download/v1.6.8/QCL-release-1.6.8-x86_64.apk",
+            "https://github.com/ALLEN201123/Quanta-Craft-Launcher/releases/download/v1.6.8/QCL-release-1.6.8-x86.apk"
         ],
         "netdiskUrl": "https://pan.quark.cn/s/f2c26c4fb66b",
-        "updateLog": "【1.6.7：开服能用了 + 头像双层皮肤 + 内存自由分配】\n\n这一版主要是把 1.6.6 遗留的坑填掉。\n\n━━━ 一、开服终于真的能启动了 ━━━\n\n1.6.6 把服务端改成独立进程后，很多人一点启动就崩：\n  Permission denied  /  libc++_shared.so not found\n\n这跟 MC 版本没关系 —— 报错发生在 JVM 还没起来的阶段，\n换 26.3、1.21.11、b1.7.3 都一样。\n\n真因三层：\n  · JRE 里 bin/java 权限是 600（没有执行位）\n  · 它是 NDK 编译的启动器桩，链接 libc++_shared.so\n  · 那个 so 只在 APK 的 lib 目录里，独立子进程不会自动继承这个路径\n    （以前用进程内 JVM 时由系统自动带，所以没暴露）\n\n三处都修了。实测能正常到 Done (0.592s)!。\n\n━━━ 二、服务端内存可以自己调 ━━━\n\n创建服务器时多了内存滑条：512 MB ~ 8192 MB，每步 128 MB，默认 1024 MB。\n给太大容易被系统当内存大户杀掉，给太小服务端会内存不足。\n\n━━━ 三、右侧账号头像有双层皮肤了 ━━━\n\n以前右侧那个小头像只有一张脸，没有帽子层。现在照 FCL 的画法合成：\n脸层内缩画在中心，帽子层铺满整张头像叠在外圈 ——\n于是有了「外圈一层皮层、里面一张脸」的双层质感。\n\n动作面板里多了一个「头像帽子层」开关，关掉后右侧头像只剩脸。\n这个开关跟「3D 皮肤层」是两个独立设置，互不影响（FCL 里也无关）。\n关掉后立即刷新，不用退出面板。\n\n━━━ 四、账号皮肤弹窗的腿修好了 ━━━\n\n1.6.6 加了更多动作后，皮肤弹窗里的人物出现一只脚在前一只脚在后、\n腿和身体不连接、一直重复做奇怪动作。\n原因是渲染器初始化时把带前缀的 id（proc:walking）喂给了只认裸 clip 名的接口，\nclip 状态机卡住了。现在改成正确的前缀分派，人物正常并排站立。\n\n━━━ 五、其他 ━━━\n\n· 3D 皮肤层第二层判定改回 FCL 1.3.4.9 的 == 255\n\n━━━ 已知限制 ━━━\n\n· 服务端跑在独立进程里，运行期间请保持应用在前台\n· STUN 打洞对对称型 NAT 无效（部分移动网络），此时请用 frp\n· 樱花 / 魅 frp 需要实名，这是服务方的要求\n· universal 包仅供本地测试：MuMu 等模拟器会把它强装成 arm64 转译，\n  而 JRE 按物理 CPU 选 x86_64，进程与 JRE 不匹配 ⇒ 游戏进不去。\n  模拟器用 x86_64 包，真机用 arm64 / arm 包。\n\n—— 遇到问题请到 QQ 群反馈，记得带上版本号、手机型号、Android 版本和日志。"
+        "updateLog": "【1.6.8：开服崩溃真凶抓到了（真机 W^X）】\n\n先说结论：1.6.6 / 1.6.7 的开服功能，在真机上从来就没成功过。\n模拟器能开，真机一点就崩 —— 跟手机型号、MC 版本都无关。\n\n━━━ 真凶：W^X + targetSdk 34 ━━━\n\nAndroid 10 起有 W^X（写和执行不能同时给）：\n应用声明 targetSdk >= 29 时，系统禁止执行应用数据目录\n（/data/data/<包名>/）里的任何可执行文件。\n\nQCL 的 JRE 正好解压在那里。1.6.6 为了「服务端跑独立进程」用了\n  /system/bin/sh -c \"exec <JRE>/bin/java ...\"\n这一步在真机上必然被拒（Permission denied，退出码 126）。\n\n为什么模拟器能跑：MuMu 等模拟器的 SELinux 是 Permissive，不执行这条策略。\n真机是 Enforcing，拦得死。\n\n上一版把原因判成「权限不够」+「缺 libc++_shared.so」，\n补了 chmod、复制 so、改 LD_LIBRARY_PATH —— 全部无用，\n因为卡在 execve 本身，与依赖解析无关。\n\n━━━ 修法：改回进程内 JVM ━━━\n\n服务端回到 JREUtils.launchAPIInstaller → VMLauncher.launchJVM，\n走 JNI，由启动器自己拉起 JVM，全程不 exec 任何东西，所以不碰 W^X。\n\n服务端仍跑在 :server 独立进程，不占启动器内存，开服同时能进游戏。\n\n以前不敢用进程内 JVM 的三个顾虑都不成立了：\n  · libpojavexec 初始化崩溃 —— 1.6.6 已修（惰性符号解析）\n  · 一进程一 JVM —— 本就跑在 :server，停服即退出\n  · 拿不到 stdin —— JVM 在本进程，命令队列直接写进去\n\n━━━ 顺带修：进程内模式漏传临时目录 ━━━\n\nMC 会报 Failed to get the temporary directory; falling back to: /tmp，\n而 Android 没有 /tmp —— 世界存档的临时文件写失败（存档慢、偶发崩档）。\n现在显式传 -Djava.io.tmpdir=<服务端目录>/tmp，且插在 -jar 之前。\n\n━━━ 实测 ━━━\n\n· 服务端 Done (0.993s)!，端口 25565 正常监听\n· 客户端状态查询返回 1.21.11 / 在线 0-20\n· tmpdir 警告消失\n· 正版验证仍由你在创建服务器时自选，默认离线\n\n━━━ 如果你之前开服失败过 ━━━\n\n抱歉，上一版那个「修了权限应该就好了」的判断是错的。\n现在这版是真机上能跑的路子。装上之后：\n\n  1. 进「服务器」页，点「启动」\n  2. 控制台出现「以进程内 JVM 方式启动（JNI，不 exec）…」就是对的\n  3. 等出现 Done (...) ! For help, type \"help\" 即成功\n\n如果还是不行，请把 qcl-launch.log 发出来 ——\n这次日志会写明 tmpdir、javaHome、启动参数，能直接定位。\n\n━━━ 已知限制 ━━━\n\n· 服务端跑在 :server 进程里，运行期间请保持应用在前台\n· STUN 打洞对对称型 NAT 无效（部分移动网络），此时请用 frp\n· 樱花 / 魅 frp 需要实名，这是服务方的要求\n· universal 包仅供本地测试：MuMu 等模拟器会把它强装成 arm64 转译，\n  而 JRE 按物理 CPU 选 x86_64，进程与 JRE 不匹配 ⇒ 游戏进不去。\n  模拟器用 x86_64 包，真机用 arm64 / arm 包。\n\n—— 遇到问题请到 QQ 群反馈，记得带上版本号、手机型号、Android 版本和日志。"
     }
 }
