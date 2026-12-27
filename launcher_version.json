@@ -1,16 +1,12 @@
 {
-    "latestRelease": {
-        "versionCode": 371,
-        "versionName": "1.6.9",
-        "date": "2026-12-04",
-        "url": [
-            "https://github.com/ALLEN201123/Quanta-Craft-Launcher/releases/download/v1.6.9/QCL-release-1.6.9-universal.apk",
-            "https://github.com/ALLEN201123/Quanta-Craft-Launcher/releases/download/v1.6.9/QCL-release-1.6.9-arm64.apk",
-            "https://github.com/ALLEN201123/Quanta-Craft-Launcher/releases/download/v1.6.9/QCL-release-1.6.9-arm.apk",
-            "https://github.com/ALLEN201123/Quanta-Craft-Launcher/releases/download/v1.6.9/QCL-release-1.6.9-x86_64.apk",
-            "https://github.com/ALLEN201123/Quanta-Craft-Launcher/releases/download/v1.6.9/QCL-release-1.6.9-x86.apk"
-        ],
-        "netdiskUrl": "https://pan.quark.cn/s/f2c26c4fb66b",
-        "updateLog": "【1.6.9：控制台不再吓人 + 卡片能换背景 + 日志真会清了】\n\n这一版都在收拾观感和手感上的毛病。服务端本身没改，\n但它「看起来」终于像个正常能用的东西了。\n\n━━━ 一、控制台不再一屏红字 ━━━\n\n以前一进控制台，先刷几十行这样的东西：\n  at oshi.hardware.platform.linux.LinuxCentralProcessor.<init>(...)\n  at com.sun.jna.Native.<clinit>(Native.java:225)\n  ... 8 more\n\n第一反应都是「服务器崩了」。**其实没有** —— 那些是读 CPU/内存型号\n用的库在 Android 上加载不了（Android 没有 glibc），\nMC 只是拿它写启动信息，读不到也照样 Done!。\n\n现在这段会折叠成一行中文说明，服务端的真实输出一行不丢。\n\n· 只折叠堆栈本身\n· 真正的报错（[Server thread/ERROR] 和它的堆栈）完整保留\n· 原文仍在 <服务端目录>/qcl-launch.log\n\n（上次 1.6.5 那版矫枉过正把 Done 都吃了，这次每一条都做过断言测试：\n ReportedException / NullPointerException / 模组堆栈全部保留）\n\n━━━ 二、控制台能好好往上翻了 ━━━\n\n以前两个毛病：\n· 往上滑太慢 —— 手指划一下只走一点点，几百行要翻十几次\n· 下面一有新输出就把你拽回底部 —— 历史根本看不成\n\n现在：\n· 加了惯性甩动，划一下就滑好几屏（跟手 1.6 倍，衰减 0.9）\n· 你不滑回底部，它就不会拽你 —— 有新日志只在角落提示\n· 滑回底部后自动恢复跟随\n\n━━━ 三、服务器卡片可以换背景了 ━━━\n\n底部按钮栏「控制台」右边多了一个「卡片外观」：\n· 底色不透明度 0~255（0 = 全透明，255 = 纯色）\n· 自定义背景图（从相册挑）\n· 图片不透明度 0~255\n· 铺满方式：裁剪铺满 / 完整显示\n\n每个服务器单独记，存在该服务器的配置文件里，搬目录也带得走。\n（长按卡片也能打开同一个设置框。）\n\n━━━ 四、日志真会清了 ━━━\n\n1.6.8 说「重启会清日志」，但实际没清干净 —— 因为清理代码挂在一个\n「第一条日志」的判定上，而那个判定在目录还没赋值时就被消耗掉了。\n现在改成：拿到服务端目录的第一件事就是删掉旧日志重建，跟时序无关。\n实测灌 200 行假旧日志进去，启动后只剩本轮内容。\n\n━━━ 五、动作面板里那个开关撤了 ━━━\n\n1.6.7 加过一个「头像帽子层」开关，但没必要 ——\nFCL 的头像本来就是固定双层的。撤掉后头像恢复常驻双层。\n\n━━━ 已知限制 ━━━\n\n· 服务端跑在 :server 进程里，运行期间请保持应用在前台\n· STUN 打洞对对称型 NAT 无效（部分移动网络），此时请用 frp\n· 樱花 / 魅 frp 需要实名，这是服务方的要求\n· universal 包仅供本地测试：模拟器会把它强装成 arm64 转译，\n  而 JRE 按物理 CPU 选 x86_64，进程与 JRE 不匹配 ⇒ 游戏进不去。\n  模拟器用 x86_64 包，真机用 arm64 / arm 包。\n\n—— 遇到问题请到 QQ 群反馈，记得带上版本号、手机型号、Android 版本和日志。"
-    }
+  "latestRelease": {
+    "versionCode": 377,
+    "versionName": "1.7.5",
+    "date": "2026-12-27",
+    "url": [
+      "https://github.com/ALLEN201123/Quanta-Craft-Launcher/releases/download/v1.7.5/QCL-release-1.7.5-all.apk"
+    ],
+    "updateLog": "【QCL 1.7.5】视角与多指操作修复\n\n• 修复退出 ESC 暂停界面、打开或关闭背包时，镜头突然大幅偏转的问题。\n• 分开挖掘与转向：一指长按挖掘、另一指滑屏时，挖掘指的小幅移动不再叠加到视角。松开转向指后可以继续挖掘。\n• 修正多指换位、摇杆松开、自定义按键连点、实体键盘重复输入和切回游戏时的残留操作。\n• 改进游戏启动、窗口恢复和部分渲染后端的错误处理。\n\n选择安装包时，请按设备架构下载。常见 64 位手机选 arm64，64 位 x86 模拟器选 x86_64。",
+    "netdiskUrl": ""
+  }
 }
